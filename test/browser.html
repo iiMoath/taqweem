@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head><meta charset="utf-8"><title>taqweem browser tests</title></head>
+<body>
+<form id="f"><taqweem-picker id="p" name="date" value="2026-12-21" required></taqweem-picker></form>
+<pre id="result">RUNNING</pre>
+<script type="module">
+import '../src/picker.js';
+
+const results = [];
+function check(name, ok) { results.push((ok ? 'ok   ' : 'FAIL ') + name); }
+const p = document.getElementById('p');
+const root = p.shadowRoot;
+const cells = () => [...root.querySelectorAll('.day')];
+const title = () => root.querySelector('.title strong').textContent;
+
+try {
+  check('defines element', customElements.get('taqweem-picker') !== undefined);
+  check('starts in Hijri with Arabic digits', title() === 'رجب ١٤٤٨');
+  check('renders 42 cells', cells().length === 42);
+  check('marks the selected day', root.querySelector('[aria-selected="true"]').dataset.day === String(Date.UTC(2026, 11, 21) / 864e5));
+  check('exposes hijri value', JSON.stringify(p.hijri) === JSON.stringify({ year: 1448, month: 7, day: 12 }));
+  check('submits with the form', new FormData(document.getElementById('f')).get('date') === '2026-12-21');
+
+  let detail = null;
+  p.addEventListener('change', (e) => { detail = e.detail; });
+  const target = cells().find((c) => c.querySelector('.main').textContent === '١٥' && !c.classList.contains('outside'));
+  target.click();
+  check('click selects and fires change', detail && detail.value === '2026-12-24' && detail.hijri.day === 15);
+  check('value property updates, attribute stays the default', p.value === '2026-12-24' && p.getAttribute('value') === '2026-12-21');
+  document.getElementById('f').reset();
+  check('form reset restores the initial value', p.value === '2026-12-21');
+  cells().find((c) => c.querySelector('.main').textContent === '١٥' && !c.classList.contains('outside')).click();
+
+  root.querySelector('[data-action="next"]').click();
+  check('next goes to Shaban', title() === 'شعبان ١٤٤٨');
+  root.querySelector('[data-action="prev"]').click();
+  root.querySelector('[data-action="prev"]').click();
+  check('prev goes to Jumada II', title() === 'جمادى الآخرة ١٤٤٨');
+
+  root.querySelector('[data-action="gregorian"]').click();
+  check('switches to Gregorian', p.calendar === 'gregorian' && /٢٠٢٦$/.test(title()));
+
+  p.setAttribute('lang', 'en');
+  check('English labels and Latin digits', /^(November|December) 2026$/.test(title()));
+
+  const focused = root.querySelector('.day[tabindex="0"]');
+  focused.focus();
+  const before = Number(focused.dataset.day);
+  focused.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, composed: true }));
+  check('ArrowRight moves one day forward in LTR', Number(root.querySelector('.day[tabindex="0"]').dataset.day) === before + 1);
+  root.querySelector('.day[tabindex="0"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, composed: true }));
+  check('ArrowDown moves one week', Number(root.querySelector('.day[tabindex="0"]').dataset.day) === before + 8);
+
+  p.setAttribute('lang', 'ar');
+  p.setAttribute('calendar', 'hijri');
+  p.value = '2026-12-21';
+  const day = root.querySelector('.day[tabindex="0"]');
+  const n = Number(day.dataset.day);
+  day.focus();
+  day.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, composed: true }));
+  check('ArrowRight moves one day back in RTL', Number(root.querySelector('.day[tabindex="0"]').dataset.day) === n - 1);
+
+  p.setAttribute('min', '2026-12-15');
+  p.setAttribute('max', '2026-12-31');
+  const disabled = cells().filter((c) => c.disabled).length;
+  check('min/max disable days', disabled > 0 && root.querySelector(`[data-day="${Date.UTC(2026, 11, 14) / 864e5}"]`).disabled);
+  check('next disabled after max', root.querySelector('[data-action="next"]').disabled);
+
+  p.removeAttribute('min');
+  p.removeAttribute('max');
+  p.value = '';
+  check('empty value is invalid when required', !p.matches(':valid') || document.getElementById('f').checkValidity() === false);
+
+  p.hijri = { year: 1447, month: 9, day: 1 };
+  check('setting hijri selects the Gregorian date', p.value === '2026-02-18');
+
+  p.setAttribute('secondary', 'off');
+  check('secondary dates can be hidden', root.querySelectorAll('.alt').length === 0);
+} catch (err) {
+  results.push('FAIL threw ' + err.stack);
+}
+
+const failed = results.filter((r) => r.startsWith('FAIL')).length;
+document.getElementById('result').textContent = (failed ? 'FAILED' : 'PASSED') + '\n' + results.join('\n');
+</script>
+</body>
+</html>

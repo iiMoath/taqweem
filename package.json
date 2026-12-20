@@ -1,0 +1,48 @@
+{
+  "name": "taqweem",
+  "version": "1.0.0",
+  "description": "Hijri (Umm al-Qura) and Gregorian date picker web component, plus a tiny conversion library. No dependencies.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./picker": {
+      "types": "./src/picker.d.ts",
+      "default": "./src/picker.js"
+    }
+  },
+  "files": ["src"],
+  "sideEffects": ["./src/picker.js"],
+  "scripts": {
+    "test": "node --test",
+    "test:browser": "node scripts/browser-tests.mjs",
+    "start": "python -m http.server 8000"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "hijri",
+    "umm-al-qura",
+    "islamic-calendar",
+    "date-picker",
+    "datepicker",
+    "web-component",
+    "custom-element",
+    "arabic",
+    "rtl",
+    "calendar"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iiMoath/taqweem.git"
+  },
+  "bugs": "https://github.com/iiMoath/taqweem/issues",
+  "homepage": "https://iimoath.github.io/taqweem/",
+  "author": "Moath Albaqawi",
+  "license": "MIT"
+}

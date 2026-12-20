@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقويم — منتقي تاريخ هجري وميلادي</title>
+<meta name="description" content="Taqweem: a Hijri (Umm al-Qura) and Gregorian date picker web component with no dependencies.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fafaf9, #0c0c0d);
+    --fg: light-dark(#1c1917, #f5f5f4);
+    --muted: light-dark(#78716c, #a8a29e);
+    --line: light-dark(#e7e5e4, #292524);
+    --card: light-dark(#ffffff, #161618);
+    --accent: light-dark(#0f766e, #2dd4bf);
+    --code: light-dark(#f5f5f4, #1c1c1f);
+    font-family: "Segoe UI", "Noto Sans Arabic", "Noto Sans", Tahoma, system-ui, sans-serif;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.6;
+  }
+  main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 56px 24px 80px;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 48px;
+    font-size: .9rem;
+  }
+  .top a { color: var(--muted); text-decoration: none; }
+  .top a:hover { color: var(--fg); }
+  .brand { font-weight: 700; letter-spacing: .02em; }
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    line-height: 1.1;
+    margin: 0 0 12px;
+    font-weight: 800;
+  }
+  h1 small {
+    display: block;
+    font-size: .38em;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 10px;
+    direction: ltr;
+    text-align: right;
+  }
+  .lead {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 620px;
+    margin: 0 0 40px;
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .stage { grid-template-columns: 1fr; justify-items: center; }
+  }
+  taqweem-picker {
+    --taqweem-font: inherit;
+    filter: drop-shadow(0 12px 28px rgb(0 0 0 / .07));
+  }
+  .panel {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .panel h2 {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 0 0 14px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 10px 18px;
+    margin: 0 0 22px;
+  }
+  dt { color: var(--muted); font-size: .9rem; }
+  dd { margin: 0; font-weight: 600; }
+  dd code { font-weight: 500; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  label { font-size: .88rem; display: inline-flex; align-items: center; gap: 8px; }
+  select {
+    font: inherit;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--fg);
+  }
+  section { margin-top: 64px; }
+  section h3 { font-size: 1.3rem; margin: 0 0 12px; }
+  section p { color: var(--muted); margin: 0 0 16px; max-width: 680px; }
+  pre {
+    direction: ltr;
+    text-align: left;
+    background: var(--code);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: .88rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .feature {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .feature strong { display: block; margin-bottom: 4px; }
+  .feature span { color: var(--muted); font-size: .92rem; }
+  .themed {
+    --taqweem-accent: #b45309;
+    --taqweem-accent-contrast: #fff;
+    --taqweem-today: light-dark(#fef3c7, #451a03);
+    --taqweem-radius: 22px;
+    --taqweem-cell: 40px;
+  }
+  .row-demo { display: flex; flex-wrap: wrap; gap: 24px; align-items: start; }
+  footer {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .88rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span class="brand">تقويم · Taqweem</span>
+    <a href="https://github.com/iiMoath/taqweem">GitHub ↗</a>
+  </div>
+
+  <h1>تقويم
+    <small>Hijri &amp; Gregorian date picker</small>
+  </h1>
+  <p class="lead">منتقي تاريخ يعرض التقويم الهجري (أم القرى) والميلادي معاً في كل خانة. عنصر ويب واحد يعمل في أي إطار أو بدونه، بلا أي مكتبات خارجية، ويدعم العربية والإنجليزية والوضع الداكن ولوحة المفاتيح.</p>
+
+  <div class="stage">
+    <taqweem-picker id="picker" name="date" lang="ar"></taqweem-picker>
+
+    <div class="panel">
+      <h2>التاريخ المختار</h2>
+      <dl>
+        <dt>هجري</dt><dd id="out-hijri">—</dd>
+        <dt>ميلادي</dt><dd id="out-greg">—</dd>
+        <dt>value</dt><dd><code id="out-iso">""</code></dd>
+      </dl>
+      <div class="controls">
+        <label>اللغة
+          <select data-attr="lang">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label>الأرقام
+          <select data-attr="digits">
+            <option value="">تلقائي</option>
+            <option value="arabic">٠١٢٣</option>
+            <option value="latin">0123</option>
+          </select>
+        </label>
+        <label>بداية الأسبوع
+          <select data-attr="first-day">
+            <option value="0">الأحد</option>
+            <option value="6">السبت</option>
+            <option value="1">الإثنين</option>
+          </select>
+        </label>
+        <label>التاريخ الثاني
+          <select data-attr="secondary">
+            <option value="">ظاهر</option>
+            <option value="off">مخفي</option>
+          </select>
+        </label>
+        <label>المظهر
+          <select id="theme">
+            <option value="">النظام</option>
+            <option value="light">فاتح</option>
+            <option value="dark">داكن</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h3>الاستخدام</h3>
+    <p>أضف ملفاً واحداً واكتب العنصر. القيمة دائماً تاريخ ميلادي بصيغة ISO حتى تتعامل معها قاعدة البيانات بسهولة، والتاريخ الهجري متاح من الخاصية <code>hijri</code>.</p>
+<pre><code>&lt;script type="module" src="https://cdn.jsdelivr.net/gh/iiMoath/taqweem@main/src/picker.js"&gt;&lt;/script&gt;
+
+&lt;form&gt;
+  &lt;taqweem-picker name="date" calendar="hijri" lang="ar" required&gt;&lt;/taqweem-picker&gt;
+&lt;/form&gt;
+
+&lt;script type="module"&gt;
+  const picker = document.querySelector('taqweem-picker');
+  picker.addEventListener('change', (e) =&gt; {
+    console.log(e.detail.value);  // "2026-12-21"
+    console.log(e.detail.hijri);  // { year: 1448, month: 7, day: 12 }
+  });
+&lt;/script&gt;</code></pre>
+  </section>
+
+  <section>
+    <h3>حدود وتخصيص</h3>
+    <p>هنا مثالان: الأول بحد أدنى وأقصى للتاريخ (الشهر الحالي فقط)، والثاني بألوان وزوايا مخصصة عبر متغيرات CSS.</p>
+    <div class="row-demo">
+      <taqweem-picker id="limited" lang="ar"></taqweem-picker>
+      <taqweem-picker class="themed" lang="en" calendar="gregorian"></taqweem-picker>
+    </div>
+  </section>
+
+  <section>
+    <h3>المكتبة بدون الواجهة</h3>
+    <p>دوال التحويل متاحة لوحدها وتعمل في المتصفح و Node.js.</p>
+<pre><code>import { toHijri, toGregorian, formatHijri, hijriMonthLength } from 'taqweem';
+
+toHijri('2026-12-21');                 // { year: 1448, month: 7, day: 12 }
+toGregorian(1447, 9, 1);               // { year: 2026, month: 2, day: 18 }
+formatHijri({ year: 1448, month: 7, day: 12 }, { weekday: true });
+                                       // "الإثنين، ١٢ رجب ١٤٤٨ هـ"
+hijriMonthLength(1447, 9);             // 30</code></pre>
+  </section>
+
+  <section>
+    <h3>المزايا</h3>
+    <div class="features">
+      <div class="feature"><strong>أم القرى</strong><span>يعتمد على بيانات التقويم الرسمي المدمجة في المتصفح من ١٣٠٠ إلى ١٦٠٠ هـ.</span></div>
+      <div class="feature"><strong>بلا اعتماديات</strong><span>ملفان فقط، يعمل مع React و Vue و Svelte أو HTML عادي.</span></div>
+      <div class="feature"><strong>جاهز للنماذج</strong><span>يرسل قيمته مع الـ form ويدعم required و reset.</span></div>
+      <div class="feature"><strong>لوحة المفاتيح</strong><span>الأسهم و PageUp/PageDown و Home/End و Enter، مع قارئات الشاشة.</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>MIT License</span>
+    <a href="https://github.com/iiMoath/taqweem">github.com/iiMoath/taqweem</a>
+  </footer>
+</main>
+
+<script type="module">
+  import '../src/picker.js';
+  import { formatHijri, formatGregorian, toISODate } from '../src/hijri.js';
+
+  const picker = document.getElementById('picker');
+  const out = {
+    hijri: document.getElementById('out-hijri'),
+    greg: document.getElementById('out-greg'),
+    iso: document.getElementById('out-iso'),
+  };
+
+  function show() {
+    if (!picker.value) return;
+    const lang = picker.getAttribute('lang') === 'en' ? 'en' : 'ar';
+    out.hijri.textContent = formatHijri(picker.hijri, { lang, weekday: true });
+    out.greg.textContent = formatGregorian(picker.gregorian, { lang, era: true });
+    out.iso.textContent = JSON.stringify(picker.value);
+  }
+
+  picker.value = toISODate({ year: new Date().getFullYear(), month: new Date().getMonth() + 1, day: new Date().getDate() });
+  show();
+  picker.addEventListener('change', show);
+
+  for (const select of document.querySelectorAll('select[data-attr]')) {
+    select.addEventListener('change', () => {
+      const attr = select.dataset.attr;
+      if (select.value) picker.setAttribute(attr, select.value);
+      else picker.removeAttribute(attr);
+      show();
+    });
+  }
+
+  document.getElementById('theme').addEventListener('change', (e) => {
+    const theme = e.target.value;
+    if (theme) document.documentElement.dataset.theme = theme;
+    else delete document.documentElement.dataset.theme;
+    for (const p of document.querySelectorAll('taqweem-picker')) {
+      if (theme) p.setAttribute('theme', theme);
+      else p.removeAttribute('theme');
+    }
+  });
+
+  // Second example: only the current Gregorian month can be picked.
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  const last = new Date(y, m, 0).getDate();
+  const limited = document.getElementById('limited');
+  limited.setAttribute('min', toISODate({ year: y, month: m, day: 1 }));
+  limited.setAttribute('max', toISODate({ year: y, month: m, day: last }));
+</script>
+</body>
+</html>
